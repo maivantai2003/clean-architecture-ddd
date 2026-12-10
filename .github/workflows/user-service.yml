@@ -7,6 +7,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/user-service
     steps:
       - name: Checout source code
         uses: actions/checkout@v4
@@ -17,4 +20,5 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore user-service.sln
       - name: Build project
+        
         run: dotnet build user-service.sln --no-restore --configuration Release
