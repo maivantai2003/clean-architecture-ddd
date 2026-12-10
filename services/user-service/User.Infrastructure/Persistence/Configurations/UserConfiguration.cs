@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using User.Domain.Entities;
 using User.Domain.Enums;
 
 namespace User.Infrastructure.Persistence.Configurations

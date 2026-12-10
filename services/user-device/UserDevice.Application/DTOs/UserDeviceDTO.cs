@@ -1,12 +1,20 @@
-﻿namespace UserDevice.Application.DTOs
+﻿using UserDevice.Domain.Enums;
+
+namespace UserDevice.Application.DTOs
 {
-    public class UserDeviceDTO
-    {
-        public Guid Id { get; set; }
-        public Guid UserId { get; set; }
-        public string Location { get; set; }
-        public string DeviceId { get; set; }
-        public string DeviceType { get;set; }
-        public string? FirebaseToken { get;set; }
-    }
+    public record UserDeviceDto(
+        Guid Id,
+        Guid UserId,
+        string DeviceId,
+        string DeviceName,
+        DeviceType DeviceType,
+        string? OperatingSystem,
+        string? Browser,
+        string Location,
+        string? IpAddress,
+        bool IsTrusted,
+        DeviceStatus Status,
+        DateTime LastLoginAt,
+        DateTime CreatedAt
+    );
 }

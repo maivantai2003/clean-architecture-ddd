@@ -10,34 +10,64 @@ namespace UserDevice.Infrastructure.Persistence.Configurations
         {
             builder.ToTable("device_otps");
 
-            // ===== Key =====
+            // Primary Key
             builder.HasKey(x => x.Id);
 
-            // ===== Properties =====
-            builder.Property(x => x.UserDeviceId)
-                   .IsRequired();
+            builder.Property(x => x.Id)
+                .HasColumnType("uuid")
+                .ValueGeneratedNever();
 
-            builder.Property(x => x.Code)
-                   .IsRequired()
-                   .HasMaxLength(10);
+            // Properties
+            builder.Property(x => x.UserDeviceId)
+                .IsRequired()
+                .HasColumnType("uuid");
+
+            builder.Property(x => x.OtpHash)
+                .IsRequired()
+                .HasMaxLength(256)
+                .HasColumnType("varchar(256)");
 
             builder.Property(x => x.CreatedAt)
-                   .IsRequired();
+                .IsRequired()
+                .HasColumnType("timestamptz");
 
             builder.Property(x => x.ExpiredAt)
-                   .IsRequired();
+                .IsRequired()
+                .HasColumnType("timestamptz");
+
+            builder.Property(x => x.VerifiedAt)
+                .IsRequired(false)
+                .HasColumnType("timestamptz");
 
             builder.Property(x => x.IsUsed)
-                   .IsRequired();
+                .IsRequired()
+                .HasDefaultValue(false);
 
-            // ===== Indexes =====
-            builder.HasIndex(x => x.UserDeviceId);
+            builder.Property(x => x.FailedAttempts)
+                .IsRequired()
+                .HasDefaultValue(0);
 
-            builder.HasIndex(x => new { x.UserDeviceId, x.IsUsed, x.ExpiredAt });
+            builder.Property(x => x.IsLocked)
+                .IsRequired()
+                .HasDefaultValue(false);
+
+            // Indexes
+            builder.HasIndex(x => x.UserDeviceId)
+                .HasDatabaseName("ix_device_otps_user_device_id");
+
+            builder.HasIndex(x => new
+            {
+                x.UserDeviceId,
+                x.IsUsed,
+                x.ExpiredAt
+            })
+            .HasDatabaseName("ix_device_otps_device_used_expired");
+
+            // Relationship
             builder.HasOne<UserDevice.Domain.Entities.UserDevice>()
-                   .WithMany()
-                   .HasForeignKey(x => x.UserDeviceId)
-                   .OnDelete(DeleteBehavior.Cascade);
+                .WithMany()
+                .HasForeignKey(x => x.UserDeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

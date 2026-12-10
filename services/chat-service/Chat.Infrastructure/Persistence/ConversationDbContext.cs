@@ -19,6 +19,7 @@ namespace Chat.Infrastructure.Persistence
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ConversationDbContext).Assembly);
             modelBuilder.Ignore(typeof(DomainEvent));
 
             var participantsConverter = new ValueConverter<List<Guid>, string>(

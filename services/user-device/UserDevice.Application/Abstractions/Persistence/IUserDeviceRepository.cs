@@ -2,8 +2,28 @@
 {
     public interface IUserDeviceRepository
     {
-        Task<bool> ExistsAsync(Guid userId, string deviceId, CancellationToken cancellationToken);
-        Task AddAsync(Domain.Entities.UserDevice userDevice, CancellationToken cancellationToken);
-        Task<Domain.Entities.UserDevice?> GetByUserDeviceAsync(Guid userId, string deviceId, CancellationToken cancellationToken);
+        Task<UserDevice.Domain.Entities.UserDevice?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
+
+        Task<UserDevice.Domain.Entities.UserDevice?> GetByUserAndDeviceIdAsync(
+            Guid userId,
+            string deviceId,
+            CancellationToken cancellationToken = default);
+
+        Task<IReadOnlyList<UserDevice.Domain.Entities.UserDevice>> GetByUserIdAsync(
+            Guid userId,
+            CancellationToken cancellationToken = default);
+
+        Task<bool> ExistsAsync(
+            Guid userId,
+            string deviceId,
+            CancellationToken cancellationToken = default);
+
+        Task AddAsync(
+            UserDevice.Domain.Entities.UserDevice device,
+            CancellationToken cancellationToken = default);
+
+        void Update(UserDevice.Domain.Entities.UserDevice device);
     }
 }

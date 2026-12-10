@@ -9,7 +9,8 @@ namespace Chat.Domain.Entities
         public Guid ChatId { get; private set; }
         public ChatType Type { get; private set; }
         public List<Guid> ParticipantIds { get; private set; } = new();
-        public List<Message> Messages { get; private set; } = new();
+        private readonly List<Message> _messages = new();
+        public IReadOnlyCollection<Message> Messages => _messages.AsReadOnly();
         public DateTime CreatedAt { get; private set; }
 
         private Conversation() { }

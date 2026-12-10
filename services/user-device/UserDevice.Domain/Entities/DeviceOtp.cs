@@ -3,45 +3,86 @@
     public class DeviceOtp
     {
         public Guid Id { get; private set; }
+
         public Guid UserDeviceId { get; private set; }
-        public string Code { get; private set; } = null!;
-        public DateTime ExpiredAt { get; private set; }
-        public bool IsUsed { get; private set; }
+
+        public string OtpHash { get; private set; } = null!;
+
         public DateTime CreatedAt { get; private set; }
+
+        public DateTime ExpiredAt { get; private set; }
+
+        public DateTime? VerifiedAt { get; private set; }
+
+        public bool IsUsed { get; private set; }
+
+        public int FailedAttempts { get; private set; }
+
+        public bool IsLocked { get; private set; }
+
+        private const int MaxFailedAttempts = 5;
 
         private DeviceOtp() { }
 
-        public static DeviceOtp Create(Guid userDeviceId, string code, int expireMinutes = 5)
+        public static DeviceOtp Create(
+            Guid userDeviceId,
+            string otpHash,
+            DateTime createdAt,
+            int expireMinutes = 5)
         {
+            if (userDeviceId == Guid.Empty)
+                throw new ArgumentException("Invalid UserDeviceId.");
+
+            if (string.IsNullOrWhiteSpace(otpHash))
+                throw new ArgumentException("OTP hash is required.");
+
+            if (expireMinutes <= 0)
+                throw new ArgumentException("Invalid expiration time.");
+
             return new DeviceOtp
             {
                 Id = Guid.NewGuid(),
                 UserDeviceId = userDeviceId,
-                Code = code,
-                CreatedAt = DateTime.UtcNow,
-                ExpiredAt = DateTime.UtcNow.AddMinutes(expireMinutes),
-                IsUsed = false
+                OtpHash = otpHash,
+                CreatedAt = createdAt,
+                ExpiredAt = createdAt.AddMinutes(expireMinutes),
+                IsUsed = false,
+                IsLocked = false,
+                FailedAttempts = 0
             };
         }
 
-        public void MarkUsed()
+        public void RegisterFailedAttempt(DateTime now)
         {
-            if (IsUsed)
-                throw new InvalidOperationException("OTP already used.");
+            EnsureCanVerify(now);
 
-            IsUsed = true;
+            FailedAttempts++;
+
+            if (FailedAttempts >= MaxFailedAttempts)
+                IsLocked = true;
         }
 
-        public void Validate(string inputCode)
+        public void MarkUsed(DateTime verifiedAt)
+        {
+            EnsureCanVerify(verifiedAt);
+
+            IsUsed = true;
+            VerifiedAt = verifiedAt;
+        }
+
+        public void EnsureCanVerify(DateTime now)
         {
             if (IsUsed)
-                throw new InvalidOperationException("OTP already used.");
+                throw new InvalidOperationException(
+                    "OTP has already been used.");
 
-            if (DateTime.UtcNow > ExpiredAt)
-                throw new InvalidOperationException("OTP expired.");
+            if (IsLocked)
+                throw new InvalidOperationException(
+                    "OTP has been locked.");
 
-            if (!string.Equals(Code, inputCode))
-                throw new InvalidOperationException("OTP is invalid.");
+            if (now >= ExpiredAt)
+                throw new InvalidOperationException(
+                    "OTP has expired.");
         }
     }
 }

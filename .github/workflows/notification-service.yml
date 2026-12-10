@@ -1,0 +1,20 @@
+name: notification-service
+on:
+  push:
+      paths:
+        - 'services/notification-service/**'
+      branches: ["develop"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checout source code
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore dependencies
+        run: dotnet restore notification-service.sln
+      - name: Build project
+        run: dotnet build notification-service.sln --no-restore --configuration Release
