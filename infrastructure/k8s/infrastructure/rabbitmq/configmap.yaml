@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-config
+  namespace: infrastructure
+data:
+  rabbitmq.conf: |
+    listeners.tcp.default = 5672
+
+    management.tcp.port = 15672
+
+    # Memory
+    vm_memory_high_watermark.relative = 0.6
+
+    # Disk
+    disk_free_limit.absolute = 1GB
+
+    # Logging
+    log.console = true

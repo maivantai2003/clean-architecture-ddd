@@ -1,0 +1,46 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kibana
+  namespace: infrastructure
+
+  labels:
+    app: kibana
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: kibana
+
+  template:
+    metadata:
+      labels:
+        app: kibana
+
+    spec:
+      containers:
+        - name: kibana
+          image: docker.elastic.co/kibana/kibana:8.15.0
+
+          ports:
+            - name: http
+              containerPort: 5601
+
+          env:
+            - name: ELASTICSEARCH_HOSTS
+              value: "http://elasticsearch.observability.svc.cluster.local:9200"
+
+            - name: XPACK_SECURITY_ENABLED
+              value: "false"
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+
+            limits:
+              cpu: "1"
+              memory: "1Gi"

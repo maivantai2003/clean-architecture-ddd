@@ -1,0 +1,64 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logstash
+  namespace: infrastructure
+
+  labels:
+    app: logstash
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: logstash
+
+  template:
+    metadata:
+      labels:
+        app: logstash
+
+    spec:
+      containers:
+        - name: logstash
+          image: docker.elastic.co/logstash/logstash:8.15.0
+
+          ports:
+            - name: tcp-logs
+              containerPort: 5000
+
+            - name: monitoring
+              containerPort: 9600
+
+          env:
+            - name: LS_JAVA_OPTS
+              value: "-Xms512m -Xmx512m"
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "768Mi"
+
+            limits:
+              cpu: "1"
+              memory: "1.5Gi"
+
+          volumeMounts:
+            - name: logstash-config
+              mountPath: /usr/share/logstash/config/logstash.yml
+              subPath: logstash.yml
+
+            - name: logstash-pipeline
+              mountPath: /usr/share/logstash/pipeline/pipeline.conf
+              subPath: pipeline.conf
+
+      volumes:
+        - name: logstash-config
+          configMap:
+            name: logstash-config
+
+        - name: logstash-pipeline
+          configMap:
+            name: logstash-config

@@ -1,0 +1,48 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logstash-config
+  namespace: observability
+
+data:
+  logstash.yml: |
+    http.host: "0.0.0.0"
+    pipeline.workers: 2
+
+  pipeline.conf: |
+    input {
+      tcp {
+        port => 5000
+        codec => json_lines
+      }
+    }
+
+    filter {
+      if [Timestamp] {
+        date {
+          match => [ "Timestamp", "ISO8601" ]
+          target => "@timestamp"
+        }
+      }
+
+      mutate {
+        add_field => {
+          "environment" => "dev"
+        }
+      }
+    }
+
+    output {
+      elasticsearch {
+        hosts => [
+          "http://elasticsearch.observability.svc.cluster.local:9200"
+        ]
+
+        index => "microservices-logs-%{+YYYY.MM.dd}"
+      }
+
+      stdout {
+        codec => rubydebug
+      }
+    }

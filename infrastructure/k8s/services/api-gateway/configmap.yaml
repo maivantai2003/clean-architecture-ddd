@@ -1,0 +1,105 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-config
+  namespace: microservices
+  labels:
+    app: api-gateway
+data:
+  appsettings.Production.json: |
+    {
+      "Logging": {
+        "LogLevel": {
+          "Default": "Information",
+          "Microsoft.AspNetCore": "Warning"
+        }
+      },
+
+      "Jwt": {
+        "Issuer": "MyAuthServer",
+        "Audience": "MyApiClient"
+      },
+
+      "Jaeger": {
+        "Uri": "http://jaeger.infrastructure.svc.cluster.local:4317"
+      },
+
+      "Redis": {
+        "ConnectionString": "redis.infrastructure.svc.cluster.local:6379"
+      },
+
+      "ReverseProxy": {
+        "Routes": {
+          "auth-login": {
+            "ClusterId": "authCluster",
+            "Match": {
+              "Path": "/api/auth/login"
+            },
+            "RateLimiterPolicy": "login-ip-policy"
+          },
+
+          "auth": {
+            "ClusterId": "authCluster",
+            "Match": {
+              "Path": "/api/auth/{**catch-all}"
+            }
+          },
+
+          "user": {
+            "ClusterId": "userCluster",
+            "Match": {
+              "Path": "/api/users/{**catch-all}"
+            }
+          },
+
+          "notification": {
+            "ClusterId": "notificationCluster",
+            "Match": {
+              "Path": "/api/notifications/{**catch-all}"
+            }
+          },
+
+          "realtime": {
+            "ClusterId": "realtimeCluster",
+            "Match": {
+              "Path": "/realtime/{**catch-all}"
+            }
+          }
+        },
+
+        "Clusters": {
+          "userCluster": {
+            "Destinations": {
+              "d1": {
+                "Address": "http://user-service"
+              }
+            }
+          },
+
+          "notificationCluster": {
+            "Destinations": {
+              "d1": {
+                "Address": "http://notification-service"
+              }
+            }
+          },
+
+          "realtimeCluster": {
+            "Destinations": {
+              "d1": {
+                "Address": "http://realtime-service"
+              }
+            }
+          },
+
+          "authCluster": {
+            "Destinations": {
+              "d1": {
+                "Address": "http://auth-service"
+              }
+            }
+          }
+        }
+      }
+    }

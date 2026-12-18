@@ -1,0 +1,29 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-service-config
+  namespace: microservices
+  labels:
+    app: user-service
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8080"
+
+  AuthService__BaseUrl: "http://auth-service"
+
+  Redis__ConnectionString: "redis.infrastructure.svc.cluster.local:6379"
+  Redis__Instance: "user-service"
+  Redis__DefaultTtlSeconds: "120"
+
+  Jwt__Issuer: "MyAuthServer"
+  Jwt__Audience: "MyApiClient"
+
+  GrpcServices__AuthService__Address: "http://auth-service:80"
+
+  Kafka__BootstrapServers: "kafka.infrastructure.svc.cluster.local:9092"
+  Kafka__GroupId: "user-service"
+
+  ServiceInfo__Name: "UserService"
+
+  OpenTelemetry__Endpoint: "http://otel-collector.infrastructure.svc.cluster.local:4317"

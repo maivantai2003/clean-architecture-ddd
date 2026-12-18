@@ -1,0 +1,87 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: microservices
+  labels:
+    app: api-gateway
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: api-gateway
+
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+
+    spec:
+      containers:
+        - name: api-gateway
+
+          image: vantai1280/api-gateway:1.0.0
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8080
+              name: http
+
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+
+            - name: Jwt__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: api-gateway-secret
+                  key: Jwt__SecretKey
+
+            - name: Redis__Password
+              valueFrom:
+                secretKeyRef:
+                  name: api-gateway-secret
+                  key: Redis__Password
+
+          volumeMounts:
+            - name: gateway-config
+              mountPath: /app/appsettings.Production.json
+              subPath: appsettings.Production.json
+              readOnly: true
+
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+
+            limits:
+              cpu: 1000m
+              memory: 512Mi
+
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 20
+
+      volumes:
+        - name: gateway-config
+          configMap:
+            name: api-gateway-config
+            items:
+              - key: appsettings.Production.json
+                path: appsettings.Production.json

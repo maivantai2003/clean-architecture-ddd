@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+
+.git
+.github
+
+Dockerfile
+docker-compose.yml
+
+README.md
