@@ -5,6 +5,5 @@ metadata:
   namespace: microservices
 resources:
   - configmap.yaml
-  - secret.yaml
   - deployment.yaml
   - service.yaml

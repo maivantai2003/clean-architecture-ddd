@@ -3,13 +3,11 @@ kind: Kustomization
 
 resources:
   - redis/configmap.yaml
-  - redis/secret.yaml
   - redis/pvc.yaml
   - redis/deployment.yaml
   - redis/service.yaml
 
   - rabbitmq/configmap.yaml
-  - rabbitmq/secret.yaml
   - rabbitmq/pvc.yaml
   - rabbitmq/deployment.yaml
   - rabbitmq/service.yaml

@@ -13,6 +13,7 @@
 **/*.tmp
 **/appsettings.Development.json
 
+**/secret.yaml
 **/*.key
 **/*.pem
 **/*.pfx
