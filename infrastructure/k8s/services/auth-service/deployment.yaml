@@ -62,7 +62,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: auth-service-secret
-                  key: Jwt__SecretKey
+                  key: Jwt__SecretKeySecret
 
           resources:
             requests:

@@ -33,7 +33,7 @@ data:
         send_timestamps: true
 
       otlp:
-        endpoint: jaeger.observability.svc.cluster.local:4317
+        endpoint: jaeger.infrastructure.svc.cluster.local:4317
         tls:
           insecure: true
 

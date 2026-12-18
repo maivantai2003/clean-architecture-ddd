@@ -1,0 +1,60 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sqlserver-init
+  namespace: infrastructure
+spec:
+  backoffLimit: 5
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app: sqlserver-init
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: initialize-databases
+          image: mcr.microsoft.com/mssql/server:2022-latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -ec
+            - |
+              SQLCMD=/opt/mssql-tools18/bin/sqlcmd
+              ready=false
+              for attempt in $(seq 1 120); do
+                if "$SQLCMD" -S sqlserver,1433 -U sa -C -b -l 5 -Q "SELECT 1" >/dev/null 2>&1; then
+                  ready=true
+                  break
+                fi
+                sleep 5
+              done
+              if [ "$ready" != true ]; then
+                echo "SQL Server did not become ready before the timeout." >&2
+                exit 1
+              fi
+              "$SQLCMD" -S sqlserver,1433 -U sa -C -b -i /scripts/init-databases.sql
+          env:
+            - name: SQLCMDPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sqlserver-secret
+                  key: MSSQL_SA_PASSWORD
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: init-script
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: init-script
+          configMap:
+            name: sqlserver-init
+            items:
+              - key: init-databases.sql
+                path: init-databases.sql

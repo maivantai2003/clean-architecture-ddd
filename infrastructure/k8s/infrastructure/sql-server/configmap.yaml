@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sqlserver-init
+  namespace: infrastructure
+data:
+  init-databases.sql: |
+    IF DB_ID(N'AuthDb') IS NULL
+    BEGIN
+        CREATE DATABASE [AuthDb];
+    END;
+
+    IF DB_ID(N'user_db') IS NULL
+    BEGIN
+        CREATE DATABASE [user_db];
+    END;

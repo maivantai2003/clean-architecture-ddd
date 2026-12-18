@@ -27,3 +27,4 @@ data:
   ServiceInfo__Name: "UserService"
 
   OpenTelemetry__Endpoint: "http://otel-collector.infrastructure.svc.cluster.local:4317"
+  Logging__LogstashEndpoint: "tcp://logstash.infrastructure.svc.cluster.local:5000"

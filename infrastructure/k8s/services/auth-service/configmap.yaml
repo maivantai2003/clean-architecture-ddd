@@ -10,6 +10,10 @@ data:
 
   ASPNETCORE_URLS: "http://+:8080"
 
+  ServiceInfo__Name: "AuthService"
+  OpenTelemetry__Endpoint: "http://otel-collector.infrastructure.svc.cluster.local:4317"
+  Logging__LogstashEndpoint: "tcp://logstash.infrastructure.svc.cluster.local:5000"
+
   Database__DatabaseName: "AuthDb"
 
   Redis__ConnectionString: "redis.infrastructure.svc.cluster.local:6379"
