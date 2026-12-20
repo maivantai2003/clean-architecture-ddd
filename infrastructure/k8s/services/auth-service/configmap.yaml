@@ -14,15 +14,17 @@ data:
   OpenTelemetry__Endpoint: "http://otel-collector.infrastructure.svc.cluster.local:4317"
   Logging__LogstashEndpoint: "tcp://logstash.infrastructure.svc.cluster.local:5000"
 
-  Database__DatabaseName: "AuthDb"
+  # Database name is already part of ConnectionStrings__DefaultConnection in the Secret.
 
-  Redis__ConnectionString: "redis.infrastructure.svc.cluster.local:6379"
+  Redis__ConnectionString: "redis-service.infrastructure.svc.cluster.local:6379"
+  Redis__DefaultTtlSeconds: "300"
+  Redis__Prefix: "auth:"
 
-  RabbitMQ__Host: "rabbitmq.infrastructure.svc.cluster.local"
+  RabbitMQ__HostName: "rabbitmq-service.infrastructure.svc.cluster.local"
   RabbitMQ__Port: "5672"
   RabbitMQ__VirtualHost: "/"
 
-  Jwt__Issuer: "Microservice.Auth"
-  Jwt__Audience: "Microservice.API"
-  Jwt__AccessTokenExpirationMinutes: "15"
-  Jwt__RefreshTokenExpirationDays: "7"
+  Jwt__Issuer: "MyAuthServer"
+  Jwt__Audience: "MyApiClient"
+  Jwt__AccessTokenMinutes: "30"
+  Jwt__RefreshTokenDays: "7"

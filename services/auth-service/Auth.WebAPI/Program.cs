@@ -42,7 +42,9 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
         .GetRequiredService<IOptions<RedisOptions>>()
         .Value;
 
-    return ConnectionMultiplexer.Connect(options.ConnectionString);
+    var redisConfiguration = ConfigurationOptions.Parse(options.ConnectionString);
+    redisConfiguration.Password = options.Password;
+    return ConnectionMultiplexer.Connect(redisConfiguration);
 });
 //builder.Host.UseSerilog();
 builder.Services.AddHttpContextAccessor();
@@ -78,7 +80,30 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 using var scope = app.Services.CreateScope();
 var db = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
-await AuthDataSeeder.SeedAsync(db);
+
+const int maxDatabaseRetryAttempts = 30;
+for (var attempt = 1; attempt <= maxDatabaseRetryAttempts; attempt++)
+{
+    try
+    {
+        await AuthDataSeeder.SeedAsync(db);
+        break;
+    }
+    catch (SqlException exception) when (
+        attempt < maxDatabaseRetryAttempts &&
+        (exception.Number == 53 ||
+         exception.Number == -1 ||
+         exception.Number == 2 ||
+         exception.Number == 40))
+    {
+        app.Logger.LogWarning(
+            exception,
+            "SQL Server is not ready. Retrying database migration and seeding ({Attempt}/{MaxAttempts})",
+            attempt,
+            maxDatabaseRetryAttempts);
+        await Task.Delay(TimeSpan.FromSeconds(5));
+    }
+}
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

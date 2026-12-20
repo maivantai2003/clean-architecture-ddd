@@ -12,7 +12,7 @@ data:
 
   AuthService__BaseUrl: "http://auth-service"
 
-  Redis__ConnectionString: "redis.infrastructure.svc.cluster.local:6379"
+  Redis__ConnectionString: "redis-service.infrastructure.svc.cluster.local:6379"
   Redis__Instance: "user-service"
   Redis__DefaultTtlSeconds: "120"
 
@@ -23,6 +23,10 @@ data:
 
   Kafka__BootstrapServers: "kafka.infrastructure.svc.cluster.local:9092"
   Kafka__GroupId: "user-service"
+
+  RabbitMQ__HostName: "rabbitmq-service.infrastructure.svc.cluster.local"
+  RabbitMQ__Port: "5672"
+  RabbitMQ__VirtualHost: "/"
 
   ServiceInfo__Name: "UserService"
 

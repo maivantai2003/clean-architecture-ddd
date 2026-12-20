@@ -13,12 +13,12 @@ data:
       - name: Prometheus
         type: prometheus
         access: proxy
-        url: http://prometheus.observability.svc.cluster.local:9090
+        url: http://prometheus.infrastructure.svc.cluster.local:9090
         isDefault: true
         editable: true
 
       - name: Jaeger
         type: jaeger
         access: proxy
-        url: http://jaeger.observability.svc.cluster.local:16686
+        url: http://jaeger.infrastructure.svc.cluster.local:16686
         editable: true

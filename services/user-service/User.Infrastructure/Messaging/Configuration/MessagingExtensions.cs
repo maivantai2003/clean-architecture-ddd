@@ -13,10 +13,14 @@ namespace User.Infrastructure.Messaging.Configuration
                 x.AddConsumers(typeof(UserCreatedConsumer).Assembly);
                 x.UsingRabbitMq((ctx, cfg) =>
                 {
-                    cfg.Host("localhost", "/", h =>
+                    var host = configuration["RabbitMQ:HostName"] ?? "localhost";
+                    var port = Convert.ToUInt16(configuration["RabbitMQ:Port"] ?? "5672");
+                    var virtualHost = configuration["RabbitMQ:VirtualHost"] ?? "/";
+
+                    cfg.Host(host, port, virtualHost, h =>
                     {
-                        h.Username("guest");
-                        h.Password("guest");
+                        h.Username(configuration["RabbitMQ:Username"] ?? "guest");
+                        h.Password(configuration["RabbitMQ:Password"] ?? "guest");
                     });
 
                     cfg.ConfigureEndpoints(ctx);

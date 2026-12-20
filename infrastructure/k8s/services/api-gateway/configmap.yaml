@@ -26,7 +26,7 @@ data:
       },
 
       "Redis": {
-        "ConnectionString": "redis.infrastructure.svc.cluster.local:6379"
+        "ConnectionString": "redis-service.infrastructure.svc.cluster.local:6379"
       },
 
       "ReverseProxy": {

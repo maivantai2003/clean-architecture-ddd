@@ -14,7 +14,11 @@ namespace User.Infrastructure.RabbitMQ
         {
             _factory = new ConnectionFactory
             {
-                HostName = config["RabbitMQ:HostName"] ?? "localhost"
+                HostName = config["RabbitMQ:HostName"] ?? "localhost",
+                Port = Convert.ToInt32(config["RabbitMQ:Port"] ?? "5672"),
+                VirtualHost = config["RabbitMQ:VirtualHost"] ?? "/",
+                UserName = config["RabbitMQ:Username"] ?? "guest",
+                Password = config["RabbitMQ:Password"] ?? "guest"
             };
         }
 

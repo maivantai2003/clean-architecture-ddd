@@ -23,7 +23,7 @@ spec:
       containers:
         - name: api-gateway
 
-          image: vantai1280/api-gateway:1.0.0
+          image: vantai1280/microservices-gateway:1.0.0
           imagePullPolicy: IfNotPresent
 
           ports:

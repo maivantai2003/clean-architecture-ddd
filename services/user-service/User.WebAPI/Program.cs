@@ -30,7 +30,11 @@ builder.Services.AddOptions<JwtOptions>()
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 {
     var options = sp.GetRequiredService<IOptions<RedisOptions>>().Value;
-    return ConnectionMultiplexer.Connect(options.ConnectionString);
+    var redisConfiguration = ConfigurationOptions.Parse(
+        options.ConnectionString
+        ?? throw new InvalidOperationException("Redis:ConnectionString is not configured."));
+    redisConfiguration.Password = options.Password;
+    return ConnectionMultiplexer.Connect(redisConfiguration);
 });
 builder.Services.AddInfrastructureConfig(builder.Configuration).AddAuthenticationConfig();
 builder.Services.AddApplicationConfig();

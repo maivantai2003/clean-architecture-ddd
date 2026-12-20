@@ -23,7 +23,7 @@ spec:
       containers:
         - name: user-service
 
-          image: vnati1280/user-service:1.0.0
+          image: vantai1280/microservices-user-service:1.0.0
           imagePullPolicy: IfNotPresent
 
           ports:
@@ -46,6 +46,18 @@ spec:
                 secretKeyRef:
                   name: user-service-secret
                   key: Redis__Password
+
+            - name: RabbitMQ__Username
+              valueFrom:
+                secretKeyRef:
+                  name: user-service-secret
+                  key: RabbitMQ__Username
+
+            - name: RabbitMQ__Password
+              valueFrom:
+                secretKeyRef:
+                  name: user-service-secret
+                  key: RabbitMQ__Password
 
             - name: Jwt__SecretKey
               valueFrom:

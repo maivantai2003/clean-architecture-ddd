@@ -31,7 +31,7 @@ spec:
 
           env:
             - name: ELASTICSEARCH_HOSTS
-              value: "http://elasticsearch.observability.svc.cluster.local:9200"
+              value: "http://elasticsearch.infrastructure.svc.cluster.local:9200"
 
             - name: XPACK_SECURITY_ENABLED
               value: "false"
