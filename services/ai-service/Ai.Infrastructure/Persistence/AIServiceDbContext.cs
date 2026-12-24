@@ -1,4 +1,5 @@
 using Ai.Domain.Conversations;
+using Ai.Domain.Common;
 using Ai.Domain.Documents;
 using Ai.Domain.KnowledgeBases;
 using Ai.Domain.Messages;
@@ -16,10 +17,12 @@ public sealed class AIServiceDbContext(DbContextOptions<AIServiceDbContext> opti
     public DbSet<KnowledgeBase> KnowledgeBases => Set<KnowledgeBase>();
 
     public DbSet<Document> Documents => Set<Document>();
+    public DbSet<DocumentChunk> DocumentChunks => Set<DocumentChunk>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Ignore<DomainEvent>();
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AIServiceDbContext).Assembly);
     }
 }

@@ -64,6 +64,12 @@ namespace Ai.Domain.Conversations
             UpdatedAt = DateTimeOffset.UtcNow;
         }
 
+        public void RecordActivity()
+        {
+            EnsureActive();
+            UpdatedAt = DateTimeOffset.UtcNow;
+        }
+
         public void Archive()
         {
             if (Status == ConversationStatus.Archived)

@@ -1,11 +1,9 @@
 ﻿using FluentValidation;
 using MediatR;
-using UserDevice.Application.DTOs;
-using UserDevice.Application.Common;
-
 namespace UserDevice.Application.Abstractions.Behavior
 {
-    public class ValidationBehavior<TRequest, TResponse>: IPipelineBehavior<TRequest, TResponse>
+    public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+        where TRequest : notnull
     {
         private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -19,22 +17,17 @@ namespace UserDevice.Application.Abstractions.Behavior
             RequestHandlerDelegate<TResponse> next,
             CancellationToken cancellationToken)
         {
-            if (_validators.Any())
+            var failures = new List<FluentValidation.Results.ValidationFailure>();
+            foreach (var validator in _validators)
             {
-                var context = new ValidationContext<TRequest>(request);
-                var failures = _validators
-                    .Select(v => v.Validate(context))
-                    .SelectMany(r => r.Errors)
-                    .Where(f => f != null)
-                    .ToList();
-
-                if (failures.Any())
-                {
-                    return (TResponse)(object)Result.Failure(
-                        failures[0].ErrorMessage,
-                        HttpStatus.BadRequest);
-                }
+                var result = await validator.ValidateAsync(
+                    new ValidationContext<TRequest>(request),
+                    cancellationToken);
+                failures.AddRange(result.Errors);
             }
+
+            if (failures.Count > 0)
+                throw new ValidationException(failures);
 
             return await next();
         }

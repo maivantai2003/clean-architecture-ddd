@@ -11,6 +11,7 @@ public sealed class ConversationConfiguration : IEntityTypeConfiguration<Convers
         builder.ToTable("Conversations");
 
         builder.HasKey(x => x.Id);
+        builder.Ignore(x => x.DomainEvents);
 
         builder.Property(x => x.UserId)
             .IsRequired();

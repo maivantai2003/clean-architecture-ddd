@@ -1,6 +1,45 @@
 @Ai.WebAPI_HostAddress = http://localhost:5087
+@token = replace-with-access-token
+@conversationId = replace-with-conversation-id
+@knowledgeBaseId = replace-with-knowledge-base-id
 
-GET {{Ai.WebAPI_HostAddress}}/weatherforecast/
-Accept: application/json
+### Create a conversation
+POST {{Ai.WebAPI_HostAddress}}/api/conversations
+Authorization: Bearer {{token}}
+Content-Type: application/json
 
-###
+{
+  "title": "New conversation"
+}
+
+### Send a message, optionally using a knowledge base
+POST {{Ai.WebAPI_HostAddress}}/api/conversations/{{conversationId}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "Summarize the relevant information.",
+  "knowledgeBaseId": "{{knowledgeBaseId}}"
+}
+
+### Create a knowledge base
+POST {{Ai.WebAPI_HostAddress}}/api/knowledge-bases
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Product documents",
+  "description": "Private reference documents"
+}
+
+### Upload a PDF (replace the file path)
+POST {{Ai.WebAPI_HostAddress}}/api/knowledge-bases/{{knowledgeBaseId}}/documents
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=AiFileBoundary
+
+--AiFileBoundary
+Content-Disposition: form-data; name="file"; filename="reference.pdf"
+Content-Type: application/pdf
+
+< ./reference.pdf
+--AiFileBoundary--

@@ -14,6 +14,7 @@ public sealed class ChatMessageConfiguration : IEntityTypeConfiguration<ChatMess
         builder.ToTable("ChatMessages");
 
         builder.HasKey(x => x.Id);
+        builder.Ignore(x => x.DomainEvents);
 
         builder.Property(x => x.ConversationId)
             .IsRequired();
@@ -44,5 +45,10 @@ public sealed class ChatMessageConfiguration : IEntityTypeConfiguration<ChatMess
             x.ConversationId,
             x.CreatedAt
         });
+
+        builder.HasOne<Conversation>()
+            .WithMany()
+            .HasForeignKey(x => x.ConversationId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

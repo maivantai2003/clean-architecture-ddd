@@ -15,7 +15,10 @@ public sealed class ChatMessageRepository(AIServiceDbContext _dbContext): IChatM
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ChatMessage>> GetRecentAsync(Guid conversationId,int limit,CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ChatMessage>> GetRecentAsync(
+        Guid conversationId,
+        int limit,
+        CancellationToken cancellationToken)
     {
         if (limit <= 0)
             throw new ArgumentOutOfRangeException(nameof(limit));
@@ -31,5 +34,21 @@ public sealed class ChatMessageRepository(AIServiceDbContext _dbContext): IChatM
         messages.Reverse();
 
         return messages;
+    }
+
+    public async Task<IReadOnlyList<ChatMessage>> GetPageAsync(
+        Guid conversationId,
+        int skip,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        return await _dbContext.ChatMessages
+            .AsNoTracking()
+            .Where(x => x.ConversationId == conversationId)
+            .OrderByDescending(x => x.CreatedAt)
+            .ThenByDescending(x => x.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
     }
 }

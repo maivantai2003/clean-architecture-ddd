@@ -9,10 +9,10 @@ namespace UserDevice.Infrastructure.Persistence
         public UserDeviceDbContext(DbContextOptions<UserDeviceDbContext> options) : base(options)
         {
         }
-        public DbSet<UserDevice.Domain.Entities.UserDevice> UserDevices { get; set; }
-        public DbSet<DeviceOtp> DeviceOtps { get; set; }
+        public DbSet<UserDevice.Domain.Entities.UserDevice> UserDevices { get; set; } = null!;
+        public DbSet<DeviceOtp> DeviceOtps { get; set; } = null!;
         //public DbSet<OutboxMessage> OutboxMessages { get; set; }
-        public DbSet<InboxMessage> InboxMessages { get; set; }
+        public DbSet<InboxMessage> InboxMessages { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             //modelBuilder.Ignore(typeof(DomainEvent));

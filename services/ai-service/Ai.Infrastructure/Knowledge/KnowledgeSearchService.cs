@@ -32,18 +32,21 @@ namespace Ai.Infrastructure.Knowledge
                 await _embeddingService.CreateEmbeddingsAsync(
                     [request.Query],
                     cancellationToken);
+            if (embeddings.Count != 1)
+            {
+                throw new InvalidOperationException(
+                    "Embedding provider returned an unexpected result count.");
+            }
 
             var results = await _vectorStore.SearchAsync(
                 new VectorSearchRequest(
                     embeddings[0],
-                    KnowledgeBaseId: null,
+                    KnowledgeBaseId: request.KnowledgeBaseId,
+                    OwnerId: request.UserId,
                     TenantId: request.TenantId,
                     TopK: request.TopK),
                 cancellationToken);
 
-            // Ví dụ này minh họa mapping kết quả.
-            // Trong production phải áp dụng ACL của từng document
-            // trong chính truy vấn tìm kiếm hoặc trước khi trả kết quả.
             return results
                 .Select(x => new RetrievedChunk(
                     x.DocumentId,

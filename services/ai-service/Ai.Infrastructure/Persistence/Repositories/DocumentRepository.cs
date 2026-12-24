@@ -23,6 +23,5 @@ public sealed class DocumentRepository(AIServiceDbContext dbContext)
     {
         ArgumentNullException.ThrowIfNull(document);
         await dbContext.Documents.AddAsync(document, cancellationToken);
-        await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

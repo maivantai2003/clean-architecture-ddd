@@ -2,17 +2,18 @@
 
 namespace Ai.Domain.Documents.Events
 {
-    public class DocumentUploadedDomainEvent:DomainEvent
+    public sealed class DocumentUploadedDomainEvent : DomainEvent
     {
         public Guid DocumentId { get; }
         public Guid KnowledgeBaseId { get; }
-        public DateTimeOffset OccurredOn { get; }
 
-        public DocumentUploadedDomainEvent(Guid documentId, Guid knowledgeBaseId, DateTimeOffset occurredOn)
+        public DocumentUploadedDomainEvent(
+            Guid documentId,
+            Guid knowledgeBaseId,
+            DateTimeOffset occurredOn) : base(occurredOn)
         {
             DocumentId = documentId;
             KnowledgeBaseId = knowledgeBaseId;
-            OccurredOn = occurredOn;
         }
     }
 }

@@ -77,3 +77,4 @@ namespace UserDevice.Application.Features.DeviceOtps.Commands.VerifyDeviceOtp
             return Result.Success();
         }
     }
+}

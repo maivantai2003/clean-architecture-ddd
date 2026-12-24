@@ -7,6 +7,8 @@ namespace Ai.Infrastructure.AI.OpenAI
 {
     public sealed class OpenAIEmbeddingService : IEmbeddingService
     {
+        private const int MaxBatchSize = 64;
+
         private readonly HttpClient _httpClient;
         private readonly OpenAIOptions _options;
 
@@ -30,52 +32,55 @@ namespace Ai.Infrastructure.AI.OpenAI
                     "Danh sách không được chứa văn bản rỗng.",
                     nameof(texts));
 
-            var payload = new
+            var result = new List<float[]>(texts.Count);
+            for (var offset = 0; offset < texts.Count; offset += MaxBatchSize)
             {
-                model = _options.EmbeddingModel,
-                input = texts
-            };
-
-            using var response = await _httpClient.PostAsJsonAsync(
-                "embeddings",
-                payload,
-                cancellationToken);
-
-            var body = await response.Content.ReadAsStringAsync(
-                cancellationToken);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new HttpRequestException(
-                    $"Embedding request failed with status " +
-                    $"{(int)response.StatusCode}: {body}",
-                    null,
-                    response.StatusCode);
-            }
-
-            using var document = JsonDocument.Parse(body);
-
-            var data = document.RootElement
-                .GetProperty("data")
-                .EnumerateArray()
-                .Select(item => new
+                var batch = texts.Skip(offset).Take(MaxBatchSize).ToArray();
+                var payload = new
                 {
-                    Index = item.GetProperty("index").GetInt32(),
-                    Vector = item.GetProperty("embedding")
-                        .EnumerateArray()
-                        .Select(x => x.GetSingle())
-                        .ToArray()
-                })
-                .OrderBy(x => x.Index)
-                .ToList();
+                    model = _options.EmbeddingModel,
+                    input = batch
+                };
 
-            if (data.Count != texts.Count)
-            {
-                throw new InvalidOperationException(
-                    "Số lượng embedding không khớp đầu vào.");
+                using var response = await _httpClient.PostAsJsonAsync(
+                    "embeddings",
+                    payload,
+                    cancellationToken);
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new HttpRequestException(
+                        $"Embedding request failed with status {(int)response.StatusCode}.",
+                        null,
+                        response.StatusCode);
+                }
+
+                using var document = JsonDocument.Parse(body);
+                var data = document.RootElement
+                    .GetProperty("data")
+                    .EnumerateArray()
+                    .Select(item => new
+                    {
+                        Index = item.GetProperty("index").GetInt32(),
+                        Vector = item.GetProperty("embedding")
+                            .EnumerateArray()
+                            .Select(value => value.GetSingle())
+                            .ToArray()
+                    })
+                    .OrderBy(item => item.Index)
+                    .ToList();
+
+                if (data.Count != batch.Length ||
+                    data.Where((item, index) => item.Index != index).Any())
+                {
+                    throw new InvalidOperationException(
+                        "Embedding provider returned unexpected item indices.");
+                }
+
+                result.AddRange(data.Select(item => item.Vector));
             }
 
-            return data.Select(x => x.Vector).ToList();
+            return result;
         }
     }
 }

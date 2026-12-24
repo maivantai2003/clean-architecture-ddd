@@ -11,8 +11,24 @@ namespace UserDevice.Infrastructure.Persistence.Security
 
         public OtpHasher(IOptions<OtpHashOptions> options)
         {
-            _secretKey = Convert.FromBase64String(
-                options.Value.SecretKey);
+            var encodedKey = options.Value.SecretKey;
+            if (string.IsNullOrWhiteSpace(encodedKey))
+                throw new InvalidOperationException(
+                    "The OTP hash key must be configured in the OtpHash:SecretKey setting.");
+
+            try
+            {
+                _secretKey = Convert.FromBase64String(encodedKey);
+            }
+            catch (FormatException exception)
+            {
+                throw new InvalidOperationException(
+                    "The OTP hash key must be a valid Base64 value.", exception);
+            }
+
+            if (_secretKey.Length < 32)
+                throw new InvalidOperationException(
+                    "The OTP hash key must contain at least 32 bytes.");
         }
 
         public string Hash(string otp)

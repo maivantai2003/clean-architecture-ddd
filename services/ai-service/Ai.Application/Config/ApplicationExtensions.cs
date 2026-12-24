@@ -1,5 +1,4 @@
-﻿using FluentValidation;
-using MediatR;
+﻿using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 namespace Ai.Application.Config
 {
@@ -11,9 +10,6 @@ namespace Ai.Application.Config
             {
                 cfg.RegisterServicesFromAssembly(typeof(ApplicationExtensions).Assembly);
             });
-            services.AddValidatorsFromAssembly(typeof(ApplicationExtensions).Assembly);
-            //services.AddScoped(typeof(IPipelineBehavior<,>), typeof(AuthorizationBehavior<,>));
-            //services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
             return services;
         }
     }

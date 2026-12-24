@@ -58,8 +58,7 @@ namespace Ai.Infrastructure.AI.OpenAI
             if (!response.IsSuccessStatusCode)
             {
                 throw new HttpRequestException(
-                    $"OpenAI request failed with status " +
-                    $"{(int)response.StatusCode}: {body}",
+                    $"OpenAI request failed with status {(int)response.StatusCode}.",
                     null,
                     response.StatusCode);
             }

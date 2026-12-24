@@ -2,17 +2,18 @@
 
 namespace Ai.Domain.Conversations.Events
 {
-    public class ConversationCreatedDomainEvent : DomainEvent
+    public sealed class ConversationCreatedDomainEvent : DomainEvent
     {
-       public Guid ConversationId { get; }
-       public Guid UserId { get; }
-       public DateTimeOffset OccurredOn { get; }
+        public Guid ConversationId { get; }
+        public Guid UserId { get; }
 
-       public ConversationCreatedDomainEvent(Guid conversationId, Guid userId, DateTimeOffset occurredOn)
-       {
-           ConversationId = conversationId;
-           UserId = userId;
-           OccurredOn = occurredOn;
-       }
+        public ConversationCreatedDomainEvent(
+            Guid conversationId,
+            Guid userId,
+            DateTimeOffset occurredOn) : base(occurredOn)
+        {
+            ConversationId = conversationId;
+            UserId = userId;
+        }
     }
 }

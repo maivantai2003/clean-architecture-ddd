@@ -1,4 +1,5 @@
-﻿using UserDevice.WebAPI.DTOs;
+﻿using FluentValidation;
+using UserDevice.WebAPI.DTOs;
 
 namespace UserDevice.WebAPI.Middlewares
 {
@@ -11,26 +12,47 @@ namespace UserDevice.WebAPI.Middlewares
             _next = next;
         }
 
-        public async Task Invoke(HttpContext context)
+        public async Task InvokeAsync(
+            HttpContext context,
+            ILogger<ApiResponseMiddleware> logger)
         {
             try
             {
-                Console.WriteLine(">>> ApiResponseMiddleware START");
                 await _next(context);
-                Console.WriteLine(">>> ApiResponseMiddleware END");
-            }catch (UnauthorizedAccessException ex)
+            }
+            catch (ValidationException exception)
             {
+                if (context.Response.HasStarted)
+                    throw;
+
+                var errors = exception.Errors
+                    .Select(error => error.ErrorMessage)
+                    .Distinct()
+                    .ToList();
+
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                await context.Response.WriteAsJsonAsync(
+                    ApiResponse<object>.Fail("Request validation failed.", errors));
+            }
+            catch (UnauthorizedAccessException)
+            {
+                if (context.Response.HasStarted)
+                    throw;
+
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 await context.Response.WriteAsJsonAsync(
-                    ApiResponse<object>.Fail(ex.Message));
+                    ApiResponse<object>.Fail("Unauthorized."));
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                //context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                //await context.Response.WriteAsJsonAsync(
-                //    ApiResponse<object>.Fail("Internal server error"));
-                Console.WriteLine(">>> ApiResponseMiddleware CATCH: " + ex.GetType().FullName);
-                throw;
+                logger.LogError(exception, "Unhandled error while processing the request.");
+                if (context.Response.HasStarted)
+                    throw;
+
+                context.Response.Clear();
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                await context.Response.WriteAsJsonAsync(
+                    ApiResponse<object>.Fail("An unexpected error occurred."));
             }
         }
     }

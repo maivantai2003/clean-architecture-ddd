@@ -11,6 +11,7 @@ public sealed class KnowledgeBaseConfiguration : IEntityTypeConfiguration<Knowle
         builder.ToTable("KnowledgeBases");
 
         builder.HasKey(x => x.Id);
+        builder.Ignore(x => x.DomainEvents);
 
         builder.Property(x => x.OwnerId).IsRequired();
 

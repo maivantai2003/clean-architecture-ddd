@@ -12,6 +12,7 @@ public sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
         builder.ToTable("Documents");
 
         builder.HasKey(x => x.Id);
+        builder.Ignore(x => x.DomainEvents);
 
         builder.Property(x => x.KnowledgeBaseId).IsRequired();
         builder.Property(x => x.UploadedBy).IsRequired();
@@ -46,5 +47,10 @@ public sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
             x.KnowledgeBaseId,
             x.Status
         });
+
+        builder.HasOne<KnowledgeBase>()
+            .WithMany()
+            .HasForeignKey(x => x.KnowledgeBaseId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -25,31 +25,47 @@ namespace UserDevice.Infrastructure.Migrations
             modelBuilder.Entity("UserDevice.Domain.Entities.DeviceOtp", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
-
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamptz");
 
                     b.Property<DateTime>("ExpiredAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamptz");
+
+                    b.Property<int>("FailedAttempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<bool>("IsLocked")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<bool>("IsUsed")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("OtpHash")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
 
                     b.Property<Guid>("UserDeviceId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("timestamptz");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("UserDeviceId");
+                    b.HasIndex("UserDeviceId")
+                        .HasDatabaseName("ix_device_otps_user_device_id");
 
-                    b.HasIndex("UserDeviceId", "IsUsed", "ExpiredAt");
+                    b.HasIndex("UserDeviceId", "IsUsed", "ExpiredAt")
+                        .HasDatabaseName("ix_device_otps_device_used_expired");
 
                     b.ToTable("device_otps", (string)null);
                 });
@@ -57,13 +73,24 @@ namespace UserDevice.Infrastructure.Migrations
             modelBuilder.Entity("UserDevice.Domain.Entities.UserDevice", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Browser")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz");
 
                     b.Property<string>("DeviceId")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
+
+                    b.Property<string>("DeviceName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
 
                     b.Property<string>("DeviceType")
                         .IsRequired()
@@ -74,16 +101,36 @@ namespace UserDevice.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("varchar(45)");
+
                     b.Property<bool>("IsTrusted")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime>("LastLoginAt")
                         .HasColumnType("timestamptz");
 
                     b.Property<string>("Location")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
+                        .HasColumnType("varchar(255)")
+                        .HasDefaultValue("Unknown");
+
+                    b.Property<string>("OperatingSystem")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
@@ -97,7 +144,10 @@ namespace UserDevice.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_user_devices_user_device");
 
-                    b.ToTable("user-devices", (string)null);
+                    b.HasIndex("UserId", "Status")
+                        .HasDatabaseName("ix_user_devices_user_status");
+
+                    b.ToTable("user_devices", (string)null);
                 });
 
             modelBuilder.Entity("UserDevice.Infrastructure.Inbox.InboxMessage", b =>

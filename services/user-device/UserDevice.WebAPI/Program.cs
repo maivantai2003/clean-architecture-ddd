@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using UserDevice.Infrastructure.Config;
 using UserDevice.Infrastructure.Persistence;
 using UserDevice.Application.Config;
+using UserDevice.WebAPI.Middlewares;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -26,8 +28,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseMiddleware<ApiResponseMiddleware>();
 
 app.MapControllers();
 

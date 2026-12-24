@@ -10,11 +10,16 @@ namespace Ai.Application.Features.Conversations.Commands
     {
         private readonly IConversationRepository _repository;
         private readonly ICurrentUser _currentUser;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public CreateConversationCommandHandler(IConversationRepository repository,ICurrentUser currentUser)
+        public CreateConversationCommandHandler(
+            IConversationRepository repository,
+            ICurrentUser currentUser,
+            IUnitOfWork unitOfWork)
         {
             _repository = repository;
             _currentUser = currentUser;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Result<CreateConversationResponse>> Handle(
@@ -24,6 +29,7 @@ namespace Ai.Application.Features.Conversations.Commands
                 tenantId: _currentUser.TenantId);
 
             await _repository.AddAsync(conversation,cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result<CreateConversationResponse>.Success(
                 new CreateConversationResponse(conversation.Id,conversation.Title,conversation.CreatedAt));

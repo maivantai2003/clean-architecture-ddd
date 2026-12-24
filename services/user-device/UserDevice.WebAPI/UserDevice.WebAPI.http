@@ -1,6 +1,6 @@
 @UserDevice.WebAPI_HostAddress = http://localhost:5289
 
-GET {{UserDevice.WebAPI_HostAddress}}/weatherforecast/
+GET {{UserDevice.WebAPI_HostAddress}}/swagger/v1/swagger.json
 Accept: application/json
 
 ###

@@ -4,13 +4,16 @@
     string Id,
     Guid DocumentId,
     Guid KnowledgeBaseId,
-    Guid TenantId,
+    Guid OwnerId,
+    Guid? TenantId,
     string Text,
+    string SourceName,
     float[] Embedding);
 
     public sealed record VectorSearchRequest(
         float[] Embedding,
-        Guid? KnowledgeBaseId,
+        Guid KnowledgeBaseId,
+        Guid OwnerId,
         Guid? TenantId,
         int TopK);
 
